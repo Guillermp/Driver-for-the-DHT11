@@ -42,8 +42,11 @@ class ESP32Clock : public Clock {
 
 ESP32ComPin pin = ESP32ComPin(5);
 ESP32Clock sensor_clock;
+ESP32RmtCapture capture;
+
 
 void setup() {
+    capture.begin(5);
     Serial.begin(115200);
     pin.release();
     delay(2000);
@@ -55,7 +58,8 @@ void setup() {
 }
 
 void loop() {
-    dht11::ReadResult reading = dht11::get_sensor_reading(pin, sensor_clock);
+    
+    dht11::ReadResult reading = dht11::get_sensor_reading(pin, sensor_clock, capture);
     if (reading.error == dht11::ReadError::none) {
         Serial.print("RH: ");
         Serial.print(reading.measurement.RH);
@@ -70,6 +74,25 @@ void loop() {
         else if (reading.error == dht11::ReadError::invalid_pulse) Serial.println("Invalid Pulse");
 
     }
+    
+    
+    
+
+   /*
+    dht11::com_begin(pin, sensor_clock, capture);
+    capture.start();
+    if (capture.try_take(out)) {
+        Serial.println("Captured");
+        for(int i = 0; i < out.count; i++) {
+            Serial.print(out.pulses[i].duration_us);
+            Serial.print(" ");
+            Serial.println(out.pulses[i].high);
+        }
+    }
+    */
     delay(2000);
+        
+
+    
 
 }
