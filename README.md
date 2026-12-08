@@ -9,11 +9,20 @@ Note that there is an example in src/main.cpp
 ```c++
 #include "DHT11/driver.h"
 ```
-2. Modify hardware.h to suit your hardware. The implemented version uses the Arduino framework and selects pin 5 of the board.
-
+2. Include your hardware.h file to suit your hardware following the interface at hardware_interfaces.h. The provided implementation uses the ESP32 and can be found in hardware_ESP32.h, using pin 5.
 3. Ask for a measurement
 
-> Advice from the manufacturer: Wait at least 1 second after supplying power to the sensor before you try to read it to avoid the unstable operation region.
+> Advice from the manufacturer:
+> - Wait at least 1 second after supplying power to the sensor before you try to read it to avoid the unstable operation region.
+> - Sampling period: > 2s
+
+**Option 1** (For ESP32 with the capture of the DHT11 frame offloaded from the CPU to the RTM module) (Better suited for multithreading)
+
+```c++
+dht11::ReadResult reading = dht11::get_sensor_reading(pin, sensor_clock, rmtCapture);
+```
+
+**Option 2** (heavy CPU waiting but compatible with any Arduino)
 ```c++
 dht11::ReadResult reading = dht11::get_sensor_reading(pin, sensor_clock);
 ```
@@ -36,6 +45,8 @@ The error can be the following:
 - Invalid_pulse: The pulses captured have invalid length.
 
 - checksum_mismatch: The data must be corrupted since the check sum does not equal the first byte of the resulting number of the sum of the bytes.
+
+- failed_capture (for the ESP32): Indicates if the RMT module failed to capture any pulses before the timeout.
 
 
 ## Summary of the Communication Process

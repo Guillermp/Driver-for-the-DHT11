@@ -1,49 +1,13 @@
 #include "DHT11/driver.h"
-#include <Arduino.h>
-
-// Board adapter -- to communicate on the 1-wire
-
-// ESP32 pin
-class ESP32ComPin : public ComPin {
-    public:
-        ESP32ComPin(const int pin) : pin_(pin) {}
-        void drive_low() override {
-            digitalWrite(pin_, LOW);
-            pinMode(pin_, OUTPUT);
-        }
-
-        void release() override {
-            pinMode(pin_, INPUT);
-        }
-
-        bool is_high() const override {
-            return digitalRead(pin_) == HIGH;
-        }
-    private:
-        const int pin_;
-
-};  
-
-// ESP32
-class ESP32Clock : public Clock {
-    std::uint32_t now_us() const override {
-        return micros();
-    }
-
-    void delay_us(std::uint32_t duration) const override {
-        delayMicroseconds(duration);
-    }
-
-};
+#include "DHT11/hardware_ESP32.h"
 
 
-
-
-
-ESP32ComPin pin = ESP32ComPin(5);
+ESP32ComPin pin = ESP32ComPin(Pin_dht11);
 ESP32Clock sensor_clock;
+ESP32RmtCapture rmtCapture;
 
 void setup() {
+    rmtCapture.setup(Pin_dht11);
     Serial.begin(115200);
     pin.release();
     delay(2000);
@@ -55,7 +19,8 @@ void setup() {
 }
 
 void loop() {
-    dht11::ReadResult reading = dht11::get_sensor_reading(pin, sensor_clock);
+    
+    dht11::ReadResult reading = dht11::get_sensor_reading(pin, sensor_clock, rmtCapture);
     if (reading.error == dht11::ReadError::none) {
         Serial.print("RH: ");
         Serial.print(reading.measurement.RH);
@@ -68,8 +33,14 @@ void loop() {
         else if (reading.error == dht11::ReadError::checksum_mismatch) Serial.println("Checksum Mismatch");
         else if (reading.error == dht11::ReadError::data_timeout) Serial.println("Data Timeout");
         else if (reading.error == dht11::ReadError::invalid_pulse) Serial.println("Invalid Pulse");
+        else if (reading.error == dht11::ReadError::failed_capture) Serial.println("Failed Capture of the pulses - Check the sensor's connection");
+
 
     }
+    
     delay(2000);
+        
+
+    
 
 }

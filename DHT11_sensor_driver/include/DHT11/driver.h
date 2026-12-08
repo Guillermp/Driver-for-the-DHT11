@@ -1,9 +1,8 @@
 #pragma once
 #include <array>
 #include <cstdint>
-#include "DHT11/hardware.h"
+#include "DHT11/hardware_interfaces.h"
 #include "DHT11/decode.h"
-
 // Communication ---------------------------------------------------------------------------------------
 namespace dht11 {
 bool elapsed_at_least(std::uint32_t now, std::uint32_t start, std::uint32_t interval_us) noexcept;
@@ -17,6 +16,7 @@ bool wait_for_level(const bool level, const std::uint32_t timeout, Clock & clock
 
 // Startup
 bool com_begin(ComPin & pin, Clock & clock);
+void com_begin(ComPin & pin, Clock & clock, CaptureSource & capture); // Function overload for the ESP32 
 
 // Data gathering stage
 
@@ -32,7 +32,8 @@ enum class ReadError {
     handshake_timeout,
     data_timeout,
     invalid_pulse,
-    checksum_mismatch
+    checksum_mismatch,
+    failed_capture,
 };
 
 struct ReadResult {
@@ -42,4 +43,5 @@ struct ReadResult {
 
 // Function to get data ------------------------------------------------------
 ReadResult get_sensor_reading(ComPin & pin, Clock & clock);
+ReadResult get_sensor_reading(ComPin & pin, Clock & clock, CaptureSource & capture); 
 }

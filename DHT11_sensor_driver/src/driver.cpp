@@ -1,5 +1,6 @@
 #include "DHT11/driver.h"
 
+
 namespace dht11 {
 bool elapsed_at_least(std::uint32_t now,
                                 std::uint32_t start,
@@ -35,6 +36,15 @@ bool com_begin(ComPin & pin, Clock & clock) {
     if(!wait_for_level(PinLevel::high, timeout, clock, pin)) return false; // Pin high
 
     return wait_for_level(PinLevel::low, timeout, clock, pin);
+}
+
+void com_begin(ComPin & pin, Clock & clock, CaptureSource & capture) {
+    // Send start signal to the sensor
+    pin.drive_low();
+    clock.delay_us(18000);
+    capture.start(); // Start listening
+    pin.release();
+
 }
 
 // Data gathering stage
@@ -102,4 +112,55 @@ ReadResult get_sensor_reading(ComPin & pin, Clock & clock) {
 
     return {frame2data(result_decode.frame), ReadError::none};
 }
+
+ReadResult get_sensor_reading(ComPin & pin, Clock & clock, CaptureSource & capture) {
+        com_begin(pin, clock, capture); // Initiate the communication and start listening to the sensor
+        
+        Capture out;
+
+        
+        if (!capture.take(out, 20)) {
+            return {{}, ReadError::failed_capture}; 
+            
+        }
+
+        PulseDurationResult durationsframe; 
+
+        //Validate the handshake
+        if (!capture.is_handshake_valid(out)) return {{}, ReadError::handshake_timeout};
+
+        //Extract the high pulse duration from the data section of the frame
+        int j = 0;
+        for(int i = 3; i < out.count-1; i++) { // -1 to ommit the ending pulse
+            // Serial.print(out.pulses[i].duration_us);
+            //     Serial.print(" ");
+            //     Serial.println(out.pulses[i].high);
+
+            if (out.pulses[i].high) {
+                durationsframe.pulse_durations_us[j] = static_cast<uint8_t>(out.pulses[i].duration_us);
+                j++;
+            }
+            
+        }
+
+        if (durationsframe.timeout) {
+            return {{}, ReadError::data_timeout};
+        }
+
+        DecodeResult result_decode = decode_frame(durationsframe.pulse_durations_us);   
+
+        if (result_decode.error != DecodeError::none) {
+            if (result_decode.error == DecodeError::checksum_mismatch) {
+                return {{}, ReadError::checksum_mismatch};
+
+            } else {
+                return {{}, ReadError::invalid_pulse};
+            }
+        }
+
+
+        return {frame2data(result_decode.frame), ReadError::none};
 }
+
+}
+
