@@ -39,7 +39,7 @@ bool com_begin(ComPin & pin, Clock & clock) {
     return wait_for_level(PinLevel::low, timeout, clock, pin);
 }
 
-void com_begin(ComPin & pin, Clock & clock, ESP32RmtCapture & capture) {
+void com_begin(ComPin & pin, ESP32RmtCapture & capture) {
     const TickType_t xDelay = 18 / portTICK_PERIOD_MS; // Delay in ms
 
     // Send start signal to the sensor
@@ -116,8 +116,8 @@ ReadResult get_sensor_reading(ComPin & pin, Clock & clock) {
     return {frame2data(result_decode.frame), ReadError::none};
 }
 
-ReadResult get_sensor_reading(ComPin & pin, Clock & clock, ESP32RmtCapture & capture) {
-        com_begin(pin, clock, capture); // Initiate the communication and start listening to the sensor
+ReadResult get_sensor_reading(ComPin & pin, ESP32RmtCapture & capture) {
+        com_begin(pin, capture); // Initiate the communication and start listening to the sensor
         
         Capture out;
 

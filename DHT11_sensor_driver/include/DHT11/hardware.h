@@ -49,7 +49,7 @@ struct Capture {
 
 class ESP32RmtCapture {
     public:
-        bool begin(int gpio);
+        bool setup(int gpio);
         bool start();
         bool try_take(Capture& out);
         bool take(Capture& out, std::uint32_t timeout_ms);

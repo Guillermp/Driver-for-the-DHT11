@@ -1,6 +1,6 @@
 #include "DHT11/hardware.h"
 
-bool ESP32RmtCapture::begin(int gpio){
+bool ESP32RmtCapture::setup(int gpio){
             // Reject repeated initialization.
             if (channel_ != nullptr || completion_queue_ != nullptr) {
                 return false;

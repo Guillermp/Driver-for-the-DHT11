@@ -16,7 +16,7 @@ bool wait_for_level(const bool level, const std::uint32_t timeout, Clock & clock
 
 // Startup
 bool com_begin(ComPin & pin, Clock & clock);
-void com_begin(ComPin & pin, Clock & clock, ESP32RmtCapture & capture); // Function overload for the ESP32 
+void com_begin(ComPin & pin, ESP32RmtCapture & capture); // Function overload for the ESP32 
 
 // Data gathering stage
 
@@ -43,5 +43,5 @@ struct ReadResult {
 
 // Function to get data ------------------------------------------------------
 ReadResult get_sensor_reading(ComPin & pin, Clock & clock);
-ReadResult get_sensor_reading(ComPin & pin, Clock & clock, ESP32RmtCapture & capture); 
+ReadResult get_sensor_reading(ComPin & pin, ESP32RmtCapture & capture); 
 }
