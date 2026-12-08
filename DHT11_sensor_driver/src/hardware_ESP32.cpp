@@ -1,4 +1,4 @@
-#include "DHT11/hardware.h"
+#include "DHT11/hardware_ESP32.h"
 
 bool ESP32RmtCapture::setup(int gpio){
             // Reject repeated initialization.
@@ -192,7 +192,7 @@ bool ESP32RmtCapture::take(Capture& out, std::uint32_t timeout_ms)
     return true;
 }
 
- bool ESP32RmtCapture::is_handshake_valid(Capture& out){
+ bool ESP32RmtCapture::is_handshake_valid(const Capture& out){
     if (!(out.pulses[0].duration_us > 10 && out.pulses[0].duration_us < 60) && !out.pulses[0].high) return false; // tipically a high pulse of 20-40 us
     if (!(out.pulses[1].duration_us > 70 && out.pulses[1].duration_us < 100) && out.pulses[0].high) return false; // tipically a low pulse of around 80 us
     if (!(out.pulses[2].duration_us > 70 && out.pulses[1].duration_us < 100) && !out.pulses[0].high) return false; // tipically a high pulse of around 80 us
