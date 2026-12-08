@@ -9,8 +9,7 @@ Note that there is an example in src/main.cpp
 ```c++
 #include "DHT11/driver.h"
 ```
-2. Modify hardware.h to suit your hardware. The implemented version uses the Arduino framework and selects pin 5 of the board.
-
+2. Include your hardware.h file to suit your hardware following the interface at hardware_interfaces.h. The provided implementation uses the ESP32 and can be found in hardware_ESP32.h, using pin 5.
 3. Ask for a measurement
 
 > Advice from the manufacturer:
@@ -20,7 +19,7 @@ Note that there is an example in src/main.cpp
 **Option 1** (For ESP32 with the capture of the DHT11 frame offloaded from the CPU to the RTM module) (Better suited for multithreading)
 
 ```c++
-dht11::ReadResult reading = dht11::get_sensor_reading(pin, rmtCapture);
+dht11::ReadResult reading = dht11::get_sensor_reading(pin, sensor_clock, rmtCapture);
 ```
 
 **Option 2** (heavy CPU waiting but compatible with any Arduino)

@@ -1,5 +1,4 @@
 #include "DHT11/driver.h"
-#include <Arduino.h>
 
 
 namespace dht11 {
@@ -39,12 +38,10 @@ bool com_begin(ComPin & pin, Clock & clock) {
     return wait_for_level(PinLevel::low, timeout, clock, pin);
 }
 
-void com_begin(ComPin & pin, CaptureSource & capture) {
-    const TickType_t xDelay = 18 / portTICK_PERIOD_MS; // Delay in ms
-
+void com_begin(ComPin & pin, Clock & clock, CaptureSource & capture) {
     // Send start signal to the sensor
     pin.drive_low();
-     vTaskDelay(xDelay);
+    clock.delay_us(18000);
     capture.start(); // Start listening
     pin.release();
 
@@ -116,8 +113,8 @@ ReadResult get_sensor_reading(ComPin & pin, Clock & clock) {
     return {frame2data(result_decode.frame), ReadError::none};
 }
 
-ReadResult get_sensor_reading(ComPin & pin, CaptureSource & capture) {
-        com_begin(pin, capture); // Initiate the communication and start listening to the sensor
+ReadResult get_sensor_reading(ComPin & pin, Clock & clock, CaptureSource & capture) {
+        com_begin(pin, clock, capture); // Initiate the communication and start listening to the sensor
         
         Capture out;
 

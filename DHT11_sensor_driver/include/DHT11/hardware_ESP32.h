@@ -1,5 +1,6 @@
 #pragma once
 #include "hardware_interfaces.h"
+#include <Arduino.h>
 #include "driver/rmt_rx.h"       // RMT handle and symbol types
 #include "freertos/FreeRTOS.h"   // FreeRTOS definitions
 #include "freertos/queue.h"      // QueueHandle_t and queue functions
@@ -33,7 +34,8 @@ class ESP32Clock : public Clock {
     }
 
     void delay_us(std::uint32_t duration) const override {
-        delayMicroseconds(duration);
+        const TickType_t xDelay = duration/1000 / portTICK_PERIOD_MS; // Delay in ms
+        vTaskDelay(xDelay);
     }
 
 };

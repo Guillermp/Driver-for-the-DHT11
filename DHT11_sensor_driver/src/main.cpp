@@ -20,7 +20,7 @@ void setup() {
 
 void loop() {
     
-    dht11::ReadResult reading = dht11::get_sensor_reading(pin, rmtCapture);
+    dht11::ReadResult reading = dht11::get_sensor_reading(pin, sensor_clock, rmtCapture);
     if (reading.error == dht11::ReadError::none) {
         Serial.print("RH: ");
         Serial.print(reading.measurement.RH);

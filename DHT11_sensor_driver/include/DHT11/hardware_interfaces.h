@@ -2,7 +2,7 @@
 #include <cstdint>
 #include <cstddef>
 #include <array>
-#include <Arduino.h>
+
 
 class ComPin {
 public:
