@@ -140,3 +140,61 @@ bool ESP32RmtCapture::try_take(Capture& out)
     capture_pending_ = false;
     return true;
 }
+
+bool ESP32RmtCapture::take(Capture& out, std::uint32_t timeout_ms)
+{
+    out.count = 0;
+
+    if (completion_queue_ == nullptr || !capture_pending_) {
+        return false;
+    }
+
+    Completion completed{};
+
+    TickType_t wait_ticks = pdMS_TO_TICKS(timeout_ms);
+
+    // A positive timeout should not round down to a nonblocking wait.
+    if (timeout_ms > 0 && wait_ticks == 0) {
+        wait_ticks = 1;
+    }
+
+    if (xQueueReceive(completion_queue_,
+                      &completed,
+                      wait_ticks) != pdTRUE) {
+        return false;
+    }
+
+    // Symbol-to-pulse conversion
+     out.count = 0;
+
+    // RMT reports no more symbols than fit in the supplied buffer.
+    for (std::size_t i = 0; i < completed.symbol_count; ++i) {
+        const auto& symbol = buffer_[i];
+
+        // Zero duration does not represent a measurable pulse.
+        if (symbol.duration0 != 0) {
+            out.pulses[out.count++] = Pulse{
+                symbol.level0 != 0,
+                static_cast<std::uint32_t>(symbol.duration0)
+            };
+        }
+
+        if (symbol.duration1 != 0) {
+            out.pulses[out.count++] = Pulse{
+                symbol.level1 != 0,
+                static_cast<std::uint32_t>(symbol.duration1)
+            };
+        }
+    }
+
+
+    capture_pending_ = false;
+    return true;
+}
+
+ bool ESP32RmtCapture::is_handshake_valid(Capture& out){
+    if (!(out.pulses[0].duration_us > 10 && out.pulses[0].duration_us < 60) && !out.pulses[0].high) return false; // tipically a high pulse of 20-40 us
+    if (!(out.pulses[1].duration_us > 70 && out.pulses[1].duration_us < 100) && out.pulses[0].high) return false; // tipically a low pulse of around 80 us
+    if (!(out.pulses[2].duration_us > 70 && out.pulses[1].duration_us < 100) && !out.pulses[0].high) return false; // tipically a high pulse of around 80 us
+    return true;
+ }

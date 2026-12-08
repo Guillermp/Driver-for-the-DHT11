@@ -1,4 +1,5 @@
 #include "DHT11/driver.h"
+#include <Arduino.h>
 
 
 namespace dht11 {
@@ -38,20 +39,15 @@ bool com_begin(ComPin & pin, Clock & clock) {
     return wait_for_level(PinLevel::low, timeout, clock, pin);
 }
 
-bool com_begin(ComPin & pin, Clock & clock, ESP32RmtCapture capture) {
+void com_begin(ComPin & pin, Clock & clock, ESP32RmtCapture & capture) {
+    const TickType_t xDelay = 18 / portTICK_PERIOD_MS; // Delay in ms
+
     // Send start signal to the sensor
     pin.drive_low();
-    clock.delay_us(18000);
+     vTaskDelay(xDelay);
+    capture.start(); // Start listening
     pin.release();
 
-    // Wait for sensor response
-    uint32_t timeout = 60; // Typical waiting time 20us-40us
-    if(!wait_for_level(PinLevel::low, timeout, clock, pin)) return false; // Pin low
-
-    timeout = 100; // typically response of 80us
-    if(!wait_for_level(PinLevel::high, timeout, clock, pin)) return false; // Pin high
-
-    return wait_for_level(PinLevel::low, timeout, clock, pin);
 }
 
 // Data gathering stage
@@ -120,23 +116,29 @@ ReadResult get_sensor_reading(ComPin & pin, Clock & clock) {
     return {frame2data(result_decode.frame), ReadError::none};
 }
 
-
-
 ReadResult get_sensor_reading(ComPin & pin, Clock & clock, ESP32RmtCapture & capture) {
-    if (!com_begin(pin, clock, capture)) {
-            return {{}, ReadError::handshake_timeout};
-        }
+        com_begin(pin, clock, capture); // Initiate the communication and start listening to the sensor
+        
         Capture out;
 
-        capture.start();
-        if (!capture.try_take(out)) {
-            return {{}, ReadError::data_timeout}; // Might not be the appropiate error
+        
+        if (!capture.take(out, 20)) {
+            return {{}, ReadError::failed_capture}; 
             
         }
 
         PulseDurationResult durationsframe; 
+
+        //Validate the handshake
+        if (!capture.is_handshake_valid(out)) return {{}, ReadError::handshake_timeout};
+
+        //Extract the high pulse duration from the data section of the frame
         int j = 0;
-        for(int i = 0; i < out.count-1; i++) { // -1 to ommit the ending pulse
+        for(int i = 3; i < out.count-1; i++) { // -1 to ommit the ending pulse
+            // Serial.print(out.pulses[i].duration_us);
+            //     Serial.print(" ");
+            //     Serial.println(out.pulses[i].high);
+
             if (out.pulses[i].high) {
                 durationsframe.pulse_durations_us[j] = static_cast<uint8_t>(out.pulses[i].duration_us);
                 j++;
@@ -148,28 +150,7 @@ ReadResult get_sensor_reading(ComPin & pin, Clock & clock, ESP32RmtCapture & cap
             return {{}, ReadError::data_timeout};
         }
 
-        DecodeResult result_decode = decode_frame(durationsframe.pulse_durations_us);
-
-        /*
-        if (verbose) {
-        Serial.println("Measured HIGH pulses:");
-
-        for (unsigned int i = 0;
-            i < durationsframe.pulse_durations_us.size(); ++i) {
-            const auto duration = durationsframe.pulse_durations_us[i];
-
-            const bool accepted =
-                (duration >= 23 && duration <= 28) ||
-                (duration >= 60 && duration < 80);
-
-            Serial.print(i);
-            Serial.print(": ");
-            Serial.print(static_cast<unsigned int>(duration));
-            Serial.println(accepted ? " us" : " us <- rejected");
-        }
-        
-    } */
-        
+        DecodeResult result_decode = decode_frame(durationsframe.pulse_durations_us);   
 
         if (result_decode.error != DecodeError::none) {
             if (result_decode.error == DecodeError::checksum_mismatch) {

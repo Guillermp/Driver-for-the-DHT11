@@ -16,7 +16,7 @@ bool wait_for_level(const bool level, const std::uint32_t timeout, Clock & clock
 
 // Startup
 bool com_begin(ComPin & pin, Clock & clock);
-bool com_begin(ComPin & pin, Clock & clock, ESP32RmtCapture capture); // Function overload for the ESP32 
+void com_begin(ComPin & pin, Clock & clock, ESP32RmtCapture & capture); // Function overload for the ESP32 
 
 // Data gathering stage
 
@@ -32,7 +32,8 @@ enum class ReadError {
     handshake_timeout,
     data_timeout,
     invalid_pulse,
-    checksum_mismatch
+    checksum_mismatch,
+    failed_capture,
 };
 
 struct ReadResult {

@@ -52,6 +52,8 @@ class ESP32RmtCapture {
         bool begin(int gpio);
         bool start();
         bool try_take(Capture& out);
+        bool take(Capture& out, std::uint32_t timeout_ms);
+        bool is_handshake_valid(Capture& out);
 
     private:
     // RMT channel

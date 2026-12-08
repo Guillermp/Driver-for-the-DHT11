@@ -72,24 +72,11 @@ void loop() {
         else if (reading.error == dht11::ReadError::checksum_mismatch) Serial.println("Checksum Mismatch");
         else if (reading.error == dht11::ReadError::data_timeout) Serial.println("Data Timeout");
         else if (reading.error == dht11::ReadError::invalid_pulse) Serial.println("Invalid Pulse");
+        else if (reading.error == dht11::ReadError::failed_capture) Serial.println("Failed Capture of the pulses - Check the sensor's connection");
+
 
     }
     
-    
-    
-
-   /*
-    dht11::com_begin(pin, sensor_clock, capture);
-    capture.start();
-    if (capture.try_take(out)) {
-        Serial.println("Captured");
-        for(int i = 0; i < out.count; i++) {
-            Serial.print(out.pulses[i].duration_us);
-            Serial.print(" ");
-            Serial.println(out.pulses[i].high);
-        }
-    }
-    */
     delay(2000);
         
 
