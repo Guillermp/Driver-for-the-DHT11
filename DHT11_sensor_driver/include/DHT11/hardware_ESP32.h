@@ -1,6 +1,5 @@
 #pragma once
 #include "hardware_interfaces.h"
-#include <Arduino.h>
 #include "driver/rmt_rx.h"       // RMT handle and symbol types
 #include "freertos/FreeRTOS.h"   // FreeRTOS definitions
 #include "freertos/queue.h"      // QueueHandle_t and queue functions
